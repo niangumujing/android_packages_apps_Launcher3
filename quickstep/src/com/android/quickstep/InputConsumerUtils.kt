@@ -734,6 +734,12 @@ object InputConsumerUtils {
             (previousGestureState.isRunningAnimationToLauncher ||
                 deviceState.isPredictiveBackToHomeInProgress)
         val isInLiveTileMode: Boolean = containerInterface.isInLiveTileMode()
+        val hasVisibleAlwaysOnTopFreeform =
+            !hasWindowFocus &&
+                !isPreviousGestureAnimatingToLauncher &&
+                !isInLiveTileMode &&
+                TopTaskTracker.INSTANCE[container.asContext()]
+                    .hasVisibleAlwaysOnTopFreeformTask(gestureState.displayId)
 
         reasonString.append(
             if (hasWindowFocus) "%sactivity has window focus"
@@ -742,10 +748,16 @@ object InputConsumerUtils {
                     "%sprevious gesture is still animating to launcher"
                 else "%spredictive back animation is still in progress")
             else if (isInLiveTileMode) "%sdevice is in live mode"
+            else if (hasVisibleAlwaysOnTopFreeform) "%sfreeform floating window over home"
             else "%sall overview focus conditions failed",
             SUBSTRING_PREFIX,
         )
-        return if (hasWindowFocus || isPreviousGestureAnimatingToLauncher || isInLiveTileMode) {
+        return if (
+            hasWindowFocus ||
+                isPreviousGestureAnimatingToLauncher ||
+                isInLiveTileMode ||
+                hasVisibleAlwaysOnTopFreeform
+        ) {
             reasonString.append(
                 "%soverview should have focus, using LauncherInputConsumer",
                 SUBSTRING_PREFIX,

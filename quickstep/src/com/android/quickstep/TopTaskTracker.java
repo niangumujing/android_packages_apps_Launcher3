@@ -152,9 +152,9 @@ public class TopTaskTracker extends ISplitScreenListener.Stub implements TaskSta
             // We've moved the task to the front of the list above, so only iterate the tasks after
             for (int i = 1; i < mOrderedTaskList.size(); i++) {
                 final TaskInfo info = mOrderedTaskList.get(i);
-                if (info.displayId != taskInfo.displayId) {
-                    // Only fall through to reset visibility for tasks on the same display as the
-                    // home task being brought forward
+                if (info.displayId != taskInfo.displayId || isAlwaysOnTopFreeform(info)) {
+                    // Only fall through to reset visibility for non-floating tasks on the same
+                    // display as the home/fullscreen task being brought forward
                     continue;
                 }
                 info.isVisible = false;
@@ -350,9 +350,15 @@ public class TopTaskTracker extends ISplitScreenListener.Stub implements TaskSta
                     tasks = new TaskInfo[0];
                 }
 
-                return new CachedTaskInfo(Arrays.stream(tasks).filter(
-                        info -> ExternalDisplaysKt.getSafeDisplayId(info)
-                                == displayId).toList(), mContext, displayId, activeDeskId);
+                List<TaskInfo> displayTasks = Arrays.stream(tasks)
+                        .filter(info -> ExternalDisplaysKt.getSafeDisplayId(info) == displayId)
+                        .toList();
+                List<TaskInfo> nonFloatingTasks = displayTasks.stream()
+                        .filter(info -> !isAlwaysOnTopFreeform(info))
+                        .toList();
+                return new CachedTaskInfo(
+                        nonFloatingTasks.isEmpty() ? displayTasks : nonFloatingTasks,
+                        mContext, displayId, activeDeskId);
             }
 
             if (mOrderedTaskList.isEmpty()) {
@@ -370,9 +376,43 @@ public class TopTaskTracker extends ISplitScreenListener.Stub implements TaskSta
             taskStream = taskStream.takeWhile(
                     taskInfo -> !DesksUtils.isDesktopWallpaperTask(taskInfo));
             taskStream = taskStream.filter(taskInfo -> !BubbleHelper.isBubbleTask(taskInfo));
+            List<TaskInfo> baseTasks = taskStream.toList();
+            List<TaskInfo> nonFloatingTasks = baseTasks.stream()
+                    .filter(taskInfo -> !isAlwaysOnTopFreeform(taskInfo))
+                    .toList();
 
-            return new CachedTaskInfo(taskStream.toList(), mContext, displayId, activeDeskId);
+            return new CachedTaskInfo(
+                    nonFloatingTasks.isEmpty() ? baseTasks : nonFloatingTasks,
+                    mContext, displayId, activeDeskId);
         }
+    }
+
+    /**
+     * Returns true if there is currently a visible always-on-top freeform floating window
+     * on the given display.
+     */
+    @UiThread
+    public boolean hasVisibleAlwaysOnTopFreeformTask(int displayId) {
+        RunningTaskInfo[] tasks = TraceHelper.allowIpcs("hasVisibleAlwaysOnTopFreeformTask", () ->
+                ActivityManagerWrapper.getInstance().getRunningTasks(
+                        false /* filterOnlyVisibleRecents */, displayId));
+        if (tasks == null) {
+            return false;
+        }
+        for (RunningTaskInfo task : tasks) {
+            if (ExternalDisplaysKt.getSafeDisplayId(task) == displayId
+                    && task.isVisible
+                    && isAlwaysOnTopFreeform(task)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAlwaysOnTopFreeform(@Nullable TaskInfo taskInfo) {
+        return taskInfo != null
+                && taskInfo.getWindowingMode() == WINDOWING_MODE_FREEFORM
+                && taskInfo.configuration.windowConfiguration.isAlwaysOnTop();
     }
 
     private static boolean isHomeTask(TaskInfo task) {
