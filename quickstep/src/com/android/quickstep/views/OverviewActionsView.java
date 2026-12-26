@@ -144,6 +144,10 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
 
     /** Container for the action buttons below a focused, non-split Overview tile. */
     protected LinearLayout mActionButtons;
+    @Nullable
+    private Button mClearAllButton;
+    @Nullable
+    private OnClickListener mClearAllClickListener;
     private Button mSplitButton;
     /**
      * The "save app pair" button. Currently this is the only button that is not contained in
@@ -210,10 +214,25 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         // an ImageButton in go launcher (does not share a common class with Button). Take care when
         // casting this.
         View screenshotButton = findViewById(R.id.action_screenshot);
-        screenshotButton.setOnClickListener(this);
+        if (screenshotButton != null) {
+            screenshotButton.setOnClickListener(this);
+        }
+        mClearAllButton = findViewById(R.id.action_clear_all);
+        if (mClearAllButton != null) {
+            mClearAllButton.setOnClickListener(this);
+        }
         mSplitButton = findViewById(R.id.action_split);
         mSplitButton.setOnClickListener(this);
         mSaveAppPairButton.setOnClickListener(this);
+    }
+
+    /**
+     * Set listener for callbacks on clear-all action button taps.
+     *
+     * @param listener for clear-all clicks, or {@code null} to clear the listener.
+     */
+    public void setClearAllClickListener(@Nullable OnClickListener listener) {
+        mClearAllClickListener = listener;
     }
 
     /**
@@ -227,10 +246,16 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
 
     @Override
     public void onClick(View view) {
+        int id = view.getId();
+        if (id == R.id.action_clear_all) {
+            if (mClearAllClickListener != null) {
+                mClearAllClickListener.onClick(view);
+            }
+            return;
+        }
         if (mCallbacks == null) {
             return;
         }
-        int id = view.getId();
         if (id == R.id.action_screenshot) {
             mCallbacks.onScreenshot();
         } else if (id == R.id.action_split) {
@@ -277,7 +302,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         } else {
             mDisabledFlags &= ~disabledFlags;
         }
-        boolean isEnabled = (mDisabledFlags & ~DISABLED_ROTATED) == 0;
+        int ignoredFlags = DISABLED_ROTATED | (mClearAllButton != null ? DISABLED_NO_THUMBNAIL : 0);
+        boolean isEnabled = (mDisabledFlags & ~ignoredFlags) == 0;
         LayoutUtils.setViewEnabled(this, isEnabled);
     }
 
@@ -312,10 +338,11 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         if (mDp == null) {
             return;
         }
-        boolean showSingleTaskActions = !mIsGroupedTask;
         boolean showGroupActions = mIsGroupedTask && mDp.getDeviceProperties().isLargeScreen()
                 && mCanSaveAppPair
                 && !getContext().getSystemService(ActivityManager.class).isLowRamDevice();
+        boolean showSingleTaskActions = !mIsGroupedTask
+                || (mClearAllButton != null && !showGroupActions);
         Log.d(TAG, "updateActionButtonsVisibility() called: showSingleTaskActions = ["
                 + showSingleTaskActions + "], showGroupActions = [" + showGroupActions + "]");
         getActionsAlphas().get(INDEX_GROUPED_ALPHA).setValue(showSingleTaskActions ? 1 : 0);

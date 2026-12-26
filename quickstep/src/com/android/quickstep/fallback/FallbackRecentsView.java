@@ -296,7 +296,9 @@ public abstract class FallbackRecentsView<CONTAINER_TYPE extends Context & Recen
         super.setOverviewStateEnabled(enabled);
         if (enabled) {
             RecentsState state = mContainer.getStateManager().getState();
-            setDisallowScrollToClearAll(!state.hasClearAllButton());
+            boolean hasClearAllButton = state.hasClearAllButton()
+                    && mContainer.getDeviceProfile().getDeviceProperties().isLargeScreen();
+            setDisallowScrollToClearAll(!hasClearAllButton);
         }
     }
 

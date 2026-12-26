@@ -558,6 +558,7 @@ public abstract class RecentsView<
     protected final TaskOverlayFactory mTaskOverlayFactory;
 
     protected boolean mDisallowScrollToClearAll;
+    private boolean mIsDismissingAllTasks;
     private boolean mOverlayEnabled;
     protected boolean mFreezeViewVisibility;
     private boolean mOverviewGridEnabled;
@@ -1041,6 +1042,7 @@ public abstract class RecentsView<
         // OverviewActionsView related.
         mIs3PLauncher = !mOverviewComponentObserver.isHomeAndOverviewSame();
         mActionsView = actionsView;
+        mActionsView.setClearAllClickListener(this::dismissAllTasks);
         mActionsView.updateHiddenFlags(HIDDEN_NO_TASKS, !hasTaskViews());
         // Update flags for 1p/3p launchers
         mActionsView.updateFor3pLauncher(mIs3PLauncher);
@@ -2388,7 +2390,8 @@ public abstract class RecentsView<
         mClearAllButton.onRecentsViewScroll(scroll, mOverviewGridEnabled);
 
         // Clear all button alpha was set by the previous line.
-        mActionsView.getIndexScrollAlpha().updateValue(1 - mClearAllButton.getScrollAlpha());
+        mActionsView.getIndexScrollAlpha().updateValue(
+                mDisallowScrollToClearAll ? 1f : 1 - mClearAllButton.getScrollAlpha());
     }
 
     @Override
@@ -2501,6 +2504,7 @@ public abstract class RecentsView<
         mIgnoreResetTaskId = -1;
         mAppliedTaskListChangeId = -1;
         mAnyTaskHasBeenDismissed = false;
+        mIsDismissingAllTasks = false;
         setTaskIconVisible(true);
         setActiveGestureGroupedTaskInfo(null);
         if (mAddDesktopButton != null) {
@@ -3442,6 +3446,7 @@ public abstract class RecentsView<
     }
 
     protected void onDismissAnimationEnds() {
+        mIsDismissingAllTasks = false;
         AccessibilityManagerCompat.sendTestProtocolEventToTest(getContext(),
                 DISMISS_ANIMATION_ENDS_MESSAGE);
     }
@@ -3542,6 +3547,10 @@ public abstract class RecentsView<
 
     @SuppressWarnings("unused")
     private void dismissAllTasks(View view) {
+        if (!hasTaskViews() || mIsDismissingAllTasks) {
+            return;
+        }
+        mIsDismissingAllTasks = true;
         InteractionJankMonitorWrapper.begin(this, Cuj.CUJ_LAUNCHER_OVERVIEW_CLEAR_ALL);
         mDismissUtils.dismissAllTasks();
         mContainer.getStatsLogManager().logger().log(LAUNCHER_TASK_CLEAR_ALL);
