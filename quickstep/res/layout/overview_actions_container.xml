@@ -20,6 +20,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center_horizontal|bottom"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:theme="?attr/overviewActionsContainerStyle"
     tools:ignore="ButtonStyle">
 
@@ -28,12 +30,19 @@
         android:layout_width="wrap_content"
         android:layout_height="@dimen/overview_actions_height"
         android:layout_gravity="bottom|center_horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/action_clear_all"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="?attr/overviewClearAllButtonBackgroundDrawable"
+            android:drawablePadding="@dimen/overview_actions_clear_all_drawable_padding"
+            android:drawableStart="@drawable/ic_clear_all_recents"
+            android:drawableTint="@color/overview_button"
+            android:paddingHorizontal="@dimen/overview_actions_clear_all_horizontal_padding"
             android:text="@string/recents_clear_all" />
 
         <Button

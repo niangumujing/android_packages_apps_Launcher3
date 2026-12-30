@@ -156,4 +156,15 @@
     <color name="widget_picker_search_text_color_light" android:featureFlag="com.android.launcher3.enable_widget_picker_blur">@color/system_on_surface_light</color>
     <color name="widget_picker_search_cursor_color_light" android:featureFlag="com.android.launcher3.enable_widget_picker_blur">@color/system_on_surface_light</color>
     <color name="widget_picker_focus_outline_color_light" android:featureFlag="com.android.launcher3.enable_widget_picker_blur">@color/system_secondary_light</color>
+
+    <!-- Overview Clear All frosted glass lighting & shadow (Light) -->
+    <color name="overview_clear_all_glass_sheen_top">#4AFFFFFF</color>
+    <color name="overview_clear_all_glass_sheen_mid">#0FFFFFFF</color>
+    <color name="overview_clear_all_glass_sheen_bottom">#10000000</color>
+    <color name="overview_clear_all_glass_rim_top">#F5FFFFFF</color>
+    <color name="overview_clear_all_glass_rim_mid">#59FFFFFF</color>
+    <color name="overview_clear_all_glass_rim_bottom">#29000000</color>
+    <color name="overview_clear_all_shadow_spot">#38000000</color>
+    <color name="overview_clear_all_shadow_ambient">#1F000000</color>
+    <color name="overview_clear_all_text_shadow">#66FFFFFF</color>
 </resources>

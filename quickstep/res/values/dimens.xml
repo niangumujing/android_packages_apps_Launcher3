@@ -135,6 +135,10 @@
     <dimen name="overview_actions_button_radius">28dp</dimen>
     <dimen name="overview_actions_button_vertical_padding">10dp</dimen>
     <dimen name="overview_actions_button_horizontal_padding">16dp</dimen>
+    <dimen name="overview_actions_clear_all_horizontal_padding">20dp</dimen>
+    <dimen name="overview_actions_clear_all_drawable_padding">8dp</dimen>
+    <dimen name="overview_actions_clear_all_elevation">6dp</dimen>
+    <dimen name="overview_actions_clear_all_rim_width">1dp</dimen>
 
     <!-- These speeds are in dp/s -->
     <dimen name="max_task_dismiss_drag_velocity">2.25dp</dimen>

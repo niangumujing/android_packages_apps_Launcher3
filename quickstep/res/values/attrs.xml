@@ -45,6 +45,9 @@
         <attr name="focusBorderColor" />
     </declare-styleable>
 
+    <!-- Background drawable for the Overview Actions Clear All pill button -->
+    <attr name="overviewClearAllButtonBackgroundDrawable" format="reference" />
+
     <declare-styleable name="AddDesktopButton">
         <!-- focus border color for overview add desktop button views -->
         <attr name="focusBorderColor" />

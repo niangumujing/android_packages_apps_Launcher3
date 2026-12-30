@@ -36,4 +36,5 @@
     <!-- Overview action buttons (declared here so shared Java code compiles with Go layout) -->
     <item type="id" name="action_screenshot" />
     <item type="id" name="action_clear_all" />
+    <item type="id" name="overview_clear_all_glass_surface" />
 </resources>

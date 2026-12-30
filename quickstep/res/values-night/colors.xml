@@ -25,4 +25,15 @@
 
     <!-- Turn on work apps button -->
     <color name="work_turn_on_stroke">@color/materialColorPrimary</color>
+
+    <!-- Overview Clear All frosted glass lighting & shadow (Dark) -->
+    <color name="overview_clear_all_glass_sheen_top">#2EFFFFFF</color>
+    <color name="overview_clear_all_glass_sheen_mid">#0AFFFFFF</color>
+    <color name="overview_clear_all_glass_sheen_bottom">#1C000000</color>
+    <color name="overview_clear_all_glass_rim_top">#94FFFFFF</color>
+    <color name="overview_clear_all_glass_rim_mid">#30FFFFFF</color>
+    <color name="overview_clear_all_glass_rim_bottom">#1AFFFFFF</color>
+    <color name="overview_clear_all_shadow_spot">#73000000</color>
+    <color name="overview_clear_all_shadow_ambient">#3D000000</color>
+    <color name="overview_clear_all_text_shadow">#80000000</color>
 </resources>

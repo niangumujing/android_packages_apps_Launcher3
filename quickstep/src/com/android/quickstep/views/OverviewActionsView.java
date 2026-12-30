@@ -19,9 +19,13 @@ package com.android.quickstep.views;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -219,6 +223,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         }
         mClearAllButton = findViewById(R.id.action_clear_all);
         if (mClearAllButton != null) {
+            TypefaceUtils.setTypeface(mClearAllButton, FontFamily.GSF_LABEL_LARGE);
+            applyClearAllGlassStyling();
             mClearAllButton.setOnClickListener(this);
         }
         mSplitButton = findViewById(R.id.action_split);
@@ -249,6 +255,7 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         int id = view.getId();
         if (id == R.id.action_clear_all) {
             if (mClearAllClickListener != null) {
+                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
                 mClearAllClickListener.onClick(view);
             }
             return;
@@ -269,6 +276,50 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     protected void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         updateVerticalMargin(DisplayController.getNavigationMode(getContext()));
+        applyClearAllGlassStyling();
+    }
+
+    /**
+     * Upgrades the Clear All pill's blur background layer with a directional luminous glass rim,
+     * vertical specular sheen, and soft floating shadow while leaving fallback style untouched.
+     */
+    private void applyClearAllGlassStyling() {
+        if (mClearAllButton == null) {
+            return;
+        }
+        Drawable background = mClearAllButton.getBackground();
+        if (background instanceof RippleDrawable ripple) {
+            Drawable existing = ripple.findDrawableByLayerId(
+                    R.id.overview_clear_all_glass_surface);
+            if (existing != null) {
+                Context buttonContext = mClearAllButton.getContext();
+                ripple.mutate();
+                OverviewGlassPillDrawable glassDrawable =
+                        new OverviewGlassPillDrawable(buttonContext);
+                if (!existing.getBounds().isEmpty()) {
+                    glassDrawable.setBounds(existing.getBounds());
+                }
+                ripple.setDrawableByLayerId(
+                        R.id.overview_clear_all_glass_surface, glassDrawable);
+                mClearAllButton.setElevation(
+                        getResources().getDimension(R.dimen.overview_actions_clear_all_elevation));
+                mClearAllButton.setOutlineSpotShadowColor(
+                        buttonContext.getColor(R.color.overview_clear_all_shadow_spot));
+                mClearAllButton.setOutlineAmbientShadowColor(
+                        buttonContext.getColor(R.color.overview_clear_all_shadow_ambient));
+                float density = getResources().getDisplayMetrics().density;
+                mClearAllButton.setShadowLayer(
+                        density,
+                        0f,
+                        0.5f * density,
+                        buttonContext.getColor(R.color.overview_clear_all_text_shadow));
+                mClearAllButton.invalidateOutline();
+                mClearAllButton.invalidate();
+                return;
+            }
+        }
+        mClearAllButton.setElevation(0f);
+        mClearAllButton.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT);
     }
 
     @Override

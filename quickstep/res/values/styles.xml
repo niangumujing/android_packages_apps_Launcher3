@@ -241,11 +241,13 @@
     <style name="OverviewActionsContainer">
         <item name="buttonStyle">@style/OverviewActionButton</item>
         <item name="android:buttonStyle">@style/OverviewActionButton</item>
+        <item name="overviewClearAllButtonBackgroundDrawable">@drawable/overview_action_button_background</item>
     </style>
 
     <style name="OverviewActionsContainerBlur">
         <item name="buttonStyle">@style/OverviewActionButton.Blur</item>
         <item name="android:buttonStyle">@style/OverviewActionButton.Blur</item>
+        <item name="overviewClearAllButtonBackgroundDrawable">@drawable/overview_clear_all_pill_blur</item>
     </style>
 
     <style name="OverviewActionButton" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
@@ -404,6 +406,7 @@
         <item name="overviewScrimForegroundSecondary">?attr/overviewScrimForegroundSecondaryBlur
         </item>
         <item name="addDesktopButtonBackgroundDrawable">@drawable/overview_action_button_background_blur</item>
+        <item name="overviewClearAllButtonBackgroundDrawable">@drawable/overview_clear_all_pill_blur</item>
 
     </style>
 
@@ -414,6 +417,7 @@
         <item name="overviewScrimForegroundPrimary">@android:color/transparent</item>
         <item name="overviewScrimForegroundSecondary">@android:color/transparent</item>
         <item name="addDesktopButtonBackgroundDrawable">@drawable/overview_action_button_background</item>
+        <item name="overviewClearAllButtonBackgroundDrawable">@drawable/overview_action_button_background</item>
     </style>
 
 </resources>
